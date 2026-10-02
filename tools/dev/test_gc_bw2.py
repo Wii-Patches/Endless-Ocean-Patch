@@ -27,7 +27,7 @@ def names(m):
 
 
 def main():
-    d = Dolphin(sys.argv[1], '/Volumes/SSD/user/claude-tmp/eo/dolphin-user')
+    d = Dolphin(sys.argv[1], '/Users/user/eo-work/dolphin-user')
     g = d.start()
     try:
         g.cont()
