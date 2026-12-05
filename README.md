@@ -116,3 +116,12 @@ No support will be provided for this tool.
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+Copyright (c) 2026 quatric
+
+
+---
+
+## Contact
+
+- Discord: https://discord.gg/GDsUqK498S
