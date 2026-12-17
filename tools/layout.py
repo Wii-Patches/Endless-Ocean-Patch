@@ -14,14 +14,15 @@ combined freely.
 Variables live in zeroed padding inside the game's own .init text (STATE below),
 which every release has.
 """
+
 CAVE_BASE = 0x80001820
 CAVE_LIMIT = 0x80003000
 
-GC_BASE = 0x80001820          # GameCube controller hook trampolines
+GC_BASE = 0x80001820  # GameCube controller hook trampolines
 GC_END = 0x80002A00
-CC_BASE = 0x80002A00          # Classic Controller (Endless Ocean 1) hook trampolines
+CC_BASE = 0x80002A00  # Classic Controller (Endless Ocean 1) hook trampolines
 CC_END = 0x80003000
 
-WINDOWS = {'gc': (GC_BASE, GC_END), 'cc': (CC_BASE, CC_END)}
+WINDOWS = {"gc": (GC_BASE, GC_END), "cc": (CC_BASE, CC_END)}
 
-STATE = 0x80005C00            # 0x80 bytes of GameCube-pad state (zero padding in both games)
+STATE = 0x80005C00  # 0x80 bytes of GameCube-pad state (zero padding in both games)

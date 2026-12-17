@@ -18,7 +18,7 @@ typedef signed short s16;
 typedef unsigned char u8;
 typedef signed char s8;
 
-#define R32(a) (*(volatile u32 *)(a))
+#define R32(a)    (*(volatile u32 *)(a))
 #define SI_OUT0   (0xCD006400u)
 #define SI_IN0H   (0xCD006404u)
 #define SI_IN0L   (0xCD006408u)
@@ -27,11 +27,11 @@ typedef signed char s8;
 #define SI_SR     (0xCD006438u)
 
 struct st {
-    u32 probe_tb;   /* last SIGetType */
-    u32 busy_tb;    /* when si:: was first seen busy (0 = idle) */
-    u8 norep;       /* consecutive frames with NOREP on port 1 */
+    u32 probe_tb; /* last SIGetType */
+    u32 busy_tb;  /* when si:: was first seen busy (0 = idle) */
+    u8 norep;     /* consecutive frames with NOREP on port 1 */
     u8 pad[3];
-    u32 prev_btn;   /* Classic Controller buttons of the previous frame's sample */
+    u32 prev_btn; /* Classic Controller buttons of the previous frame's sample */
 };
 #define ST ((volatile struct st *)STATE)
 
@@ -47,15 +47,13 @@ static inline int gc_in(u32 *h, u32 *l)
 {
 #ifdef DEBUG_FEED
     /* test builds: the pad's response is written to STATE+0x20/0x24 by a debugger */
-    if (!R32(STATE + 0x20))
-        return 0;
+    if (!R32(STATE + 0x20)) return 0;
     *h = R32(STATE + 0x20);
     *l = R32(STATE + 0x24);
     return 1;
 #else
     u32 v = R32(SI_IN0H);
-    if ((v & 0x80000000u) || !(v & 0x00800000u))
-        return 0;
+    if ((v & 0x80000000u) || !(v & 0x00800000u)) return 0;
     *h = v;
     *l = R32(SI_IN0L);
     return 1;
@@ -70,8 +68,7 @@ void gc_poll(u32 chan)
     int confirmed;
     s32 busy;
 
-    if (chan)
-        return;
+    if (chan) return;
 
     /* probe the port until a standard pad answers, at most every 0.25 s:
      * probing every frame collided with the pad's own polling on hardware */
@@ -98,15 +95,14 @@ void gc_poll(u32 chan)
         ST->norep = 0;
     }
 
-    R32(SI_OUT0) = 0x00400300u;                    /* poll command */
+    R32(SI_OUT0) = 0x00400300u;                      /* poll command */
     R32(SI_SR) = (sisr & 0x0F0F0F0Fu) | 0x80000000u; /* ack errors, latch OUT */
 
     type = types[0];
     confirmed = !(type & 0x80) && (type & 0x18000000u) == 0x08000000u;
-    mask = confirmed ? 0x88u : 0;                  /* EN0 + VBCPY0 */
+    mask = confirmed ? 0x88u : 0; /* EN0 + VBCPY0 */
     poll = R32(SI_POLL) & ~0xFFu;
-    if (!(poll & 0xFF00u))
-        poll |= 0x0100u;
+    if (!(poll & 0xFF00u)) poll |= 0x0100u;
     R32(SI_POLL) = poll | mask;
     /* si:: rewrites SIPOLL from its own shadow on every retrace */
     R32(SI_SHADOW) = (R32(SI_SHADOW) & ~0xFFu) | mask;
@@ -149,15 +145,13 @@ void gc_poll(u32 chan)
 #define CL_RIGHT 0x8000
 
 /* a sample made by us carries this in its (otherwise unused) last byte */
-#define MARK 0xA5
+#define MARK     0xA5
 
 static inline s16 stick(u32 raw)
 {
-    s32 v = ((s32)(raw & 0xFF) - 128) * 3;       /* pad ~+-100 -> game +-300 */
-    if (v > 308)
-        v = 308;
-    if (v < -308)
-        v = -308;
+    s32 v = ((s32)(raw & 0xFF) - 128) * 3; /* pad ~+-100 -> game +-300 */
+    if (v > 308) v = 308;
+    if (v < -308) v = -308;
     return (s16)v;
 }
 
@@ -170,7 +164,7 @@ static __attribute__((noinline)) u32 cc_buttons(u32 h)
     if (h & 0x04000000u) b |= CL_X;
     if (h & 0x08000000u) b |= CL_Y;
     if (h & 0x10000000u) b |= CL_PLUS;
-    if (h & 0x00100000u) b |= CL_MINUS;      /* Z */
+    if (h & 0x00100000u) b |= CL_MINUS; /* Z */
     if (h & 0x00400000u) b |= CL_L;
     if (h & 0x00200000u) b |= CL_R;
     if (h & 0x00080000u) b |= CL_UP;
@@ -208,8 +202,8 @@ static inline u8 *slot(u8 *k, u32 i)
 static __attribute__((noinline)) void fill_cc(u8 *s, u32 h, u32 l, u32 b)
 {
 #if SWAP_STICKS
-    u32 lx = l >> 24, ly = l >> 16;          /* C-stick moves the cursor (left stick) */
-    u32 rx = h >> 8, ry = h;                 /* control stick swims (right stick) */
+    u32 lx = l >> 24, ly = l >> 16; /* C-stick moves the cursor (left stick) */
+    u32 rx = h >> 8, ry = h;        /* control stick swims (right stick) */
 #else
     u32 lx = h >> 8, ly = h;
     u32 rx = l >> 24, ry = l >> 16;
@@ -219,11 +213,11 @@ static __attribute__((noinline)) void fill_cc(u8 *s, u32 h, u32 l, u32 b)
     *(s16 *)(s + 0x2E) = stick(ly);
     *(s16 *)(s + 0x30) = stick(rx);
     *(s16 *)(s + 0x32) = stick(ry);
-    s[0x34] = (b & CL_L) ? 180 : 0;          /* digital L / R: pressed = fully in */
+    s[0x34] = (b & CL_L) ? 180 : 0; /* digital L / R: pressed = fully in */
     s[0x35] = (b & CL_R) ? 180 : 0;
-    s[0x28] = 2;                             /* extension: Classic Controller */
-    s[0x29] = 0;                             /* no extension error */
-    s[0x36] = 8;                             /* classic + accel + pointer data */
+    s[0x28] = 2; /* extension: Classic Controller */
+    s[0x29] = 0; /* no extension error */
+    s[0x36] = 8; /* classic + accel + pointer data */
 }
 
 static __attribute__((noinline)) void put_sample(u8 *k, u32 idx, u32 h, u32 l, u32 b)
@@ -251,21 +245,18 @@ void gc_sample(u8 *k, u32 chan)
     u32 h, l, b, n, idx, cnt, i;
     u8 *newest;
 
-    if (chan || !gc_in(&h, &l))
-        return;
+    if (chan || !gc_in(&h, &l)) return;
 
     b = cc_buttons(h);
     n = ring_len(k);
     idx = k[K_IDX];
     cnt = k[K_CNT];
-    if (idx >= n)
-        idx = 0;
+    if (idx >= n) idx = 0;
     newest = cnt ? slot(k, (idx + n - 1) % n) : 0;
 
     if (!newest || newest[0x37] == MARK) {
         /* nothing but our own samples (or nothing): queue the next two */
-        if (cnt + 2 > n)
-            return;
+        if (cnt + 2 > n) return;
         put_sample(k, idx, h, l, ST->prev_btn);
         put_sample(k, (idx + 1) % n, h, l, b);
         k[K_IDX] = (idx + 2) % n;
@@ -276,12 +267,10 @@ void gc_sample(u8 *k, u32 chan)
 
     /* real samples queued: a bare Wii Remote gets the pad as its extension */
     ST->prev_btn = b;
-    if (cnt > n)
-        cnt = n;
+    if (cnt > n) cnt = n;
     for (i = 0; i < cnt; i++) {
         u8 *s = slot(k, (idx + n - cnt + i) % n);
-        if (s[0x37] != MARK && (s[0x28] == 0 || s[0x28] == 0xFD))
-            fill_cc(s, h, l, b);
+        if (s[0x37] != MARK && (s[0x28] == 0 || s[0x28] == 0xFD)) fill_cc(s, h, l, b);
     }
 }
 #endif
@@ -296,15 +285,12 @@ u32 gc_probe(u32 chan, u32 *type)
     u32 t;
     s32 status;
 
-    if (chan || !gc_in(&h, &l))
-        return 0;
+    if (chan || !gc_in(&h, &l)) return 0;
     blk = *(u8 **)(WPAD_TBL + chan * 4);
     t = blk[2241];
     status = *(s32 *)(blk + 2236);
-    if (status != -1 && (t == 1 || t == 2))
-        return 0;
-    if (type)
-        *type = 2;
+    if (status != -1 && (t == 1 || t == 2)) return 0;
+    if (type) *type = 2;
     return 1;
 }
 #endif
@@ -319,8 +305,7 @@ static int fake_pad(u32 chan)
     u32 h, l;
     u8 *blk;
 
-    if (chan || !gc_in(&h, &l))
-        return 0;
+    if (chan || !gc_in(&h, &l)) return 0;
     blk = *(u8 **)(WPAD_TBL + chan * 4);
     return *(s32 *)(blk + 2236) == -1;
 }
@@ -330,13 +315,13 @@ static void fill_info(u8 *info)
 {
     u32 *w = (u32 *)info;
 
-    w[0] = 0;               /* dpd */
-    w[1] = 0;               /* speaker */
-    w[2] = 1;               /* attach: an extension is plugged in */
-    w[3] = 0;               /* lowBat */
-    w[4] = 0;               /* nearempty */
-    info[0x14] = 4;         /* battery: full */
-    info[0x15] = 1;         /* led */
+    w[0] = 0;       /* dpd */
+    w[1] = 0;       /* speaker */
+    w[2] = 1;       /* attach: an extension is plugged in */
+    w[3] = 0;       /* lowBat */
+    w[4] = 0;       /* nearempty */
+    info[0x14] = 4; /* battery: full */
+    info[0x15] = 1; /* led */
     info[0x16] = 0;
     info[0x17] = 0;
 }
@@ -355,8 +340,7 @@ u32 gc_dpd(u32 chan)
 #if defined(HOOK_INFO)
 u32 gc_info(u32 chan, u8 *info)
 {
-    if (!info || !fake_pad(chan))
-        return 0;
+    if (!info || !fake_pad(chan)) return 0;
     fill_info(info);
     return 1;
 }
@@ -365,11 +349,9 @@ u32 gc_info(u32 chan, u8 *info)
 #if defined(HOOK_INFOASYNC)
 u32 gc_infoasync(u32 chan, u8 *info, void (*cb)(s32, s32))
 {
-    if (!info || !fake_pad(chan))
-        return 0;
+    if (!info || !fake_pad(chan)) return 0;
     fill_info(info);
-    if (cb)
-        cb((s32)chan, 0);
+    if (cb) cb((s32)chan, 0);
     return 1;
 }
 #endif
