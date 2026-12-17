@@ -1,4 +1,5 @@
 """Load the prebuilt feature definitions (tools/prebuilt/<feature>_<region>.json)."""
+
 import json
 import os
 import struct
@@ -6,27 +7,27 @@ import sys
 
 from ops import Blob, Feature, Hook, Patch
 
-if getattr(sys, 'frozen', False):
-    PREBUILT = os.path.join(getattr(sys, '_MEIPASS', os.path.dirname(sys.executable)), 'prebuilt')
+if getattr(sys, "frozen", False):
+    PREBUILT = os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(sys.executable)), "prebuilt")
 else:
-    PREBUILT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'prebuilt')
+    PREBUILT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prebuilt")
 
-FEATURES = ('cc', 'gc', 'sd')
+FEATURES = ("cc", "gc", "sd")
 TITLES = {
-    'cc': 'Classic Controller',
-    'gc': 'GameCube controller',
-    'sd': 'SDHC card support',
+    "cc": "Classic Controller",
+    "gc": "GameCube controller",
+    "sd": "SDHC card support",
 }
 # Why a feature is not offered for a game (shown in the log instead of an error)
 WHY_NOT = {
-    ('cc', 'bw'): 'Blue World already plays with a Classic Controller, nothing to add',
-    ('sd', 'bw'): 'Blue World already reads SDHC cards (with its own IOS 56), nothing to add',
+    ("cc", "bw"): "Blue World already plays with a Classic Controller, nothing to add",
+    ("sd", "bw"): "Blue World already reads SDHC cards (with its own IOS 56), nothing to add",
 }
 # What each feature is, for the GUI's checkbox labels
 BLURBS = {
-    'cc': 'Classic Controller support',
-    'gc': 'GameCube controller support (port 1)',
-    'sd': 'SDHC card support (SD cards over 2 GB)',
+    "cc": "Classic Controller support",
+    "gc": "GameCube controller support (port 1)",
+    "sd": "SDHC card support (SD cards over 2 GB)",
 }
 
 
@@ -34,30 +35,30 @@ def dump(feature):
     ops = []
     for op in feature.ops:
         if isinstance(op, Patch):
-            ops.append(dict(t='patch', addr=op.addr, new=op.new.hex(), orig=op.orig.hex(), note=op.note))
+            ops.append(dict(t="patch", addr=op.addr, new=op.new.hex(), orig=op.orig.hex(), note=op.note))
         elif isinstance(op, Blob):
-            ops.append(dict(t='blob', addr=op.addr, data=op.data.hex(), note=op.note))
+            ops.append(dict(t="blob", addr=op.addr, data=op.data.hex(), note=op.note))
         elif isinstance(op, Hook):
-            ops.append(dict(t='hook', site=op.site, orig=op.orig, payload=op.payload, tramp=op.tramp, note=op.note))
+            ops.append(dict(t="hook", site=op.site, orig=op.orig, payload=op.payload, tramp=op.tramp, note=op.note))
     return dict(feature=feature.name, title=feature.title, region=feature.region, ops=ops)
 
 
 def load_dict(j):
     ops = []
-    for o in j['ops']:
-        if o['t'] == 'patch':
-            ops.append(Patch(o['addr'], bytes.fromhex(o['new']), bytes.fromhex(o['orig']), o.get('note', '')))
-        elif o['t'] == 'blob':
-            ops.append(Blob(o['addr'], bytes.fromhex(o['data']), o.get('note', '')))
-        elif o['t'] == 'hook':
-            ops.append(Hook(o['site'], o['orig'], o['payload'], o['tramp'], o.get('note', '')))
-    return Feature(j['feature'], j['title'], j['region'], ops)
+    for o in j["ops"]:
+        if o["t"] == "patch":
+            ops.append(Patch(o["addr"], bytes.fromhex(o["new"]), bytes.fromhex(o["orig"]), o.get("note", "")))
+        elif o["t"] == "blob":
+            ops.append(Blob(o["addr"], bytes.fromhex(o["data"]), o.get("note", "")))
+        elif o["t"] == "hook":
+            ops.append(Hook(o["site"], o["orig"], o["payload"], o["tramp"], o.get("note", "")))
+    return Feature(j["feature"], j["title"], j["region"], ops)
 
 
 def load(name, region):
-    with open(os.path.join(PREBUILT, '%s_%s.json' % (name, region))) as f:
+    with open(os.path.join(PREBUILT, "%s_%s.json" % (name, region))) as f:
         return load_dict(json.load(f))
 
 
 def available(name, region):
-    return os.path.exists(os.path.join(PREBUILT, '%s_%s.json' % (name, region)))
+    return os.path.exists(os.path.join(PREBUILT, "%s_%s.json" % (name, region)))

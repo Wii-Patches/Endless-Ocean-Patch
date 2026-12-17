@@ -56,19 +56,18 @@ u32 cc_buttons(u32 core, u32 ext, u32 cc)
 {
     u32 w = 0;
 
-    if (ext != 2 || cc == 0xFFFF)
-        return core;
-    if (cc & (CL_A | CL_R))     w |= WM_A;       /* check / use */
-    if (cc & (CL_B | CL_L))     w |= WM_B;       /* swim / cancel */
-    if (cc & CL_X)              w |= WM_1;       /* map */
-    if (cc & (CL_Y | CL_ZR))    w |= WM_PLUS;    /* zoom */
-    if (cc & (CL_PLUS | CL_ZL)) w |= WM_MINUS;   /* autoswim / zoom out */
-    if (cc & CL_MINUS)          w |= WM_2;       /* change view */
-    if (cc & CL_HOME)           w |= WM_HOME;
-    if (cc & CL_UP)             w |= WM_UP;      /* tool menu */
-    if (cc & CL_DOWN)           w |= WM_DOWN;
-    if (cc & CL_LEFT)           w |= WM_LEFT;
-    if (cc & CL_RIGHT)          w |= WM_RIGHT;
+    if (ext != 2 || cc == 0xFFFF) return core;
+    if (cc & (CL_A | CL_R)) w |= WM_A;         /* check / use */
+    if (cc & (CL_B | CL_L)) w |= WM_B;         /* swim / cancel */
+    if (cc & CL_X) w |= WM_1;                  /* map */
+    if (cc & (CL_Y | CL_ZR)) w |= WM_PLUS;     /* zoom */
+    if (cc & (CL_PLUS | CL_ZL)) w |= WM_MINUS; /* autoswim / zoom out */
+    if (cc & CL_MINUS) w |= WM_2;              /* change view */
+    if (cc & CL_HOME) w |= WM_HOME;
+    if (cc & CL_UP) w |= WM_UP; /* tool menu */
+    if (cc & CL_DOWN) w |= WM_DOWN;
+    if (cc & CL_LEFT) w |= WM_LEFT;
+    if (cc & CL_RIGHT) w |= WM_RIGHT;
     return core | w;
 }
 #endif
@@ -86,10 +85,8 @@ static inline float clamp1(float v)
 {
     float hi = bits(0x3F800000u), lo = bits(0xBF800000u);
 
-    if (v > hi)
-        return hi;
-    if (v < lo)
-        return lo;
+    if (v > hi) return hi;
+    if (v < lo) return lo;
     return v;
 }
 
@@ -100,14 +97,13 @@ void cc_pointer(u8 *k, u8 *s)
 {
     float lx, ly, rx, ry;
 
-    if (s[0x28] != 2 || s[0x29] != 0)
-        return;
+    if (s[0x28] != 2 || s[0x29] != 0) return;
     lx = *(float *)(k + 0x6C);
     ly = *(float *)(k + 0x70);
     rx = *(float *)(k + 0x74);
     ry = *(float *)(k + 0x78);
     *(float *)(k + 0x20) = clamp1(lx + rx);
     *(float *)(k + 0x24) = clamp1(-(ly + ry));
-    k[0x5E] = 2;                    /* pointer valid */
+    k[0x5E] = 2; /* pointer valid */
 }
 #endif
