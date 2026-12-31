@@ -117,7 +117,7 @@ No support will be provided for this tool.
 
 MIT, see [LICENSE](LICENSE).
 
-Copyright (c) 2026 quatric
+Copyright (c) 2026-2027 quatric
 
 
 ---
